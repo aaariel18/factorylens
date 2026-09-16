@@ -4,6 +4,8 @@ Open Machine Event (OME) is a small experimental event envelope used by FactoryL
 
 The goal is to let camera adapters, PLC readers, detectors, recorders, dashboards, and external integrations exchange machine observations without inventing a new payload for every connector.
 
+A machine-readable JSON Schema is available at [`schemas/open-machine-event-0.1.schema.json`](../schemas/open-machine-event-0.1.schema.json).
+
 ## Example
 
 ```json
