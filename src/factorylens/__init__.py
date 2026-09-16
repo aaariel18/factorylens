@@ -8,6 +8,14 @@ from .cycle import (
 )
 from .events import EventType, Evidence, MachineEvent
 from .evidence import EvidenceRecorderConfig, JobEvidenceRecorder, JobEvidenceResult
+from .mqtt import (
+    MqttConfigError,
+    MqttDependencyError,
+    MqttError,
+    MqttEventPublisher,
+    MqttPublishError,
+    MqttPublishResult,
+)
 from .session import MachineSession, SessionState
 from .workflow import CNCWorkflow, WorkflowResult
 
@@ -24,6 +32,12 @@ __all__ = [
     "MachineSession",
     "MachineSignalKind",
     "MachineStateObservation",
+    "MqttConfigError",
+    "MqttDependencyError",
+    "MqttError",
+    "MqttEventPublisher",
+    "MqttPublishError",
+    "MqttPublishResult",
     "SessionState",
     "WorkflowResult",
 ]
