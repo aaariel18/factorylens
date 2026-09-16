@@ -87,3 +87,56 @@ def test_ready_context_emits_job_context_event() -> None:
     assert event.event_type is EventType.JOB_CONTEXT_SET
     assert event.job == {"material": "S45C", "process": "finishing"}
     assert event.data["transcript_confidence"] == 0.91
+
+
+def test_normalizes_ss400_spoken_variants() -> None:
+    normalizer = JobContextNormalizer()
+
+    result1 = normalizer.normalize("bahan es es empat ratus proses pengasaran")
+    assert result1.ready is True
+    assert result1.material == "SS400"
+    assert result1.process == "roughing"
+
+    result2 = normalizer.normalize("bahan baja ss400 proses bor")
+    assert result2.ready is True
+    assert result2.material == "SS400"
+    assert result2.process == "drilling"
+
+
+def test_normalizes_sus316_and_sus304_aliases() -> None:
+    normalizer = JobContextNormalizer()
+
+    result_316 = normalizer.normalize("bahan stenlis 316 proses perataan muka")
+    assert result_316.ready is True
+    assert result_316.material == "SUS316"
+    assert result_316.process == "facing"
+
+    result_304 = normalizer.normalize("bahan stenlis tiga nol empat proses finishing")
+    assert result_304.ready is True
+    assert result_304.material == "SUS304"
+    assert result_304.process == "finishing"
+
+
+def test_normalizes_a7075_and_scm440() -> None:
+    normalizer = JobContextNormalizer()
+
+    result_7075 = normalizer.normalize("bahan dural 7075 proses frais")
+    assert result_7075.ready is True
+    assert result_7075.material == "A7075"
+    assert result_7075.process == "milling"
+
+    result_scm = normalizer.normalize("bahan es ce em empat empat nol proses penghalusan")
+    assert result_scm.ready is True
+    assert result_scm.material == "SCM440"
+    assert result_scm.process == "finishing"
+
+
+def test_ambiguous_materials_across_new_aliases_requires_review() -> None:
+    result = JobContextNormalizer().normalize(
+        "bahan stenlis 304 atau stenlis 316 proses finishing"
+    )
+
+    assert result.ready is False
+    assert result.material is None
+    assert "material_ambiguous" in result.issues
+

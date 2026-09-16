@@ -27,15 +27,22 @@ The raw transcript and the alias that matched are preserved so operators/develop
 Speech recognition may transcribe part codes phonetically. The starter vocabulary therefore includes variants such as:
 
 ```text
-"es empat lima ce"  -> S45C
-"sus tiga nol empat" -> SUS304
-"es ka de sebelas" -> SKD11
-"penghalusan" -> finishing
-"pengasaran" -> roughing
-"pengeboran" -> drilling
+"es empat lima ce"       -> S45C (carbon steel)
+"es es empat ratus"      -> SS400 (structural steel)
+"sus tiga nol empat"     -> SUS304 (stainless steel)
+"stenlis 316"            -> SUS316 (stainless steel)
+"aluminium 6061"         -> A6061 (machining aluminium)
+"dural 7075"             -> A7075 (aircraft aluminium)
+"es ka de sebelas"       -> SKD11 (tool steel)
+"es ce em empat empat nol" -> SCM440 (alloy steel)
+"penghalusan"            -> finishing
+"pengasaran"             -> roughing
+"pengeboran"             -> drilling
+"perataan muka"          -> facing
+"frais"                  -> milling
 ```
 
-The built-in vocabulary is only a starter. Each factory should maintain its own controlled list of materials and process names rather than letting a language model invent values.
+The built-in starter vocabulary includes canonical carbon steels (`S45C`, `S50C`, `SS400`), stainless steels (`SUS304`, `SUS316`), aluminium alloys (`A6061`, `A7075`), and tool/alloy steels (`SKD11`, `SCM440`). Each factory should maintain its own controlled list of materials and process names rather than letting a language model invent values.
 
 ## Test the normalizer without speech recognition
 
