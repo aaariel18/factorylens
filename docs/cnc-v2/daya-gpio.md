@@ -1,0 +1,32 @@
+# Distribusi daya dan GPIO
+
+[← Daftar dokumen](README.md) · [Sumber Edelweis](https://edelweis.my.id/2026/12/12/factorylens-pilot-cnc-panel-operator-rekaman-housing-c110/)
+
+> Arsip teknis 26 Desember 2026. Prototipe belum lulus uji fisik. Gunakan PanelUSB 2.1 untuk operasi. Sketch diagnosis hanya untuk pelacakan masalah.
+
+<div>
+<a name="daya-r2"></a><h2>3. Distribusi daya dan proteksi</h2><p><a href="wiring.md#pin-berwarna">Lihat bagian 01 peta kabel</a>. Untuk diagnosis panel, cabut PS1. Jangan menggabungkan masukan USB, jack DC dan header 5 V.</p><ol><li><b>Panel.</b> USB komputer → port ESP32. Jumper X1 pada V–3V3. Ukur V terhadap G sebelum memasang U2 dan U3. Masukkan konsumsi OLED, MCP, LED dan lonjakan Wi-Fi dalam anggaran regulator. Kapasitas papan aktual belum terukur.</li><li><b>Aktuator.</b> PS1 +12 V → sekring utama F0 dekat sumber → isolator S0 → proteksi polaritas RP1 → pemutus S1 → dua cabang. F1 menuju B2 (5M, motor), F2 menuju B3 (5P, pompa). S1 harus memutus keduanya tanpa mematikan panel. S0 tidak mengisolasi USB atau kamera. Cabut semua sumber sebelum servis.</li><li><b>Return.</b> Untuk buck nonisolasi, hubungkan PS1−, negatif B2/B3 dan GND logika ke TB0. Pisahkan kabel balik daya U4 dan Source Q1 dari kabel balik panel. Jangan paralelkan 5M dan 5P. Kamera memakai adaptor asli.</li></ol><p>Perkiraan arus PS1 saat beban bersamaan adalah 5 × (I5M/ηB2 + I5P/ηB3) / 12. Gunakan arus awal dalam ampere dan efisiensi masing-masing buck dalam pecahan. Ukur jatuh tegangan dan suhu pada beban terburuk. Pilih sekring DC menurut kurva waktu–arus, kapasitas pemutusan dan rating kabel. Verifikasi proteksi sisi keluaran 5 V secara terpisah. S1 tidak menggantikan emergency stop mesin.</p>
+<a name="gpio-r2"></a><h2>4. Tabel wiring · ESP32 38P dan ekspansi X1</h2><p>S21 berarti terminal S pada baris P21. Nomor 7, 8, 9 pada U2 adalah indeks <a href="https://github.com/adafruit/Adafruit-MCP23017-Arduino-Library">pustaka Adafruit MCP23017</a>. Jangan menghubungkannya ke GPIO7–9 ESP32.</p>
+<div aria-label="Tabel teknis; geser mendatar jika diperlukan"><table><thead><tr><th scope="col">Sinyal</th><th scope="col">Asal → tujuan</th><th scope="col">Kondisi / bias</th></tr>
+</thead><tbody><tr><td>SDA</td><td>X1 S21 → U2 SDA + U3 SDA</td><td>I²C 100 kHz; pull-up hanya ke 3,3 V.</td></tr>
+<tr><td>SCL</td><td>X1 S22 → U2 SCL + U3 SCL</td><td>Ukur idle 3,3 V; cek total pull-up paralel.</td></tr>
+<tr><td>GPIO32 · cadangan</td><td>Tidak disambungkan pada carrier Pololu #2130 acuan.</td><td>Tidak dipakai untuk SLP. Periksa skema dan perilaku boot bila mengganti carrier.</td></tr>
+<tr><td>WIP_A1</td><td>X1 S25 → U4 IN1 (AIN1)</td><td>Resistor pull-down 10 kΩ ke 0 V.</td></tr>
+<tr><td>WIP_A2</td><td>X1 S26 → U4 IN2 (AIN2)</td><td>Pull-down 10 kΩ; keduanya LOW = coast. [Ref.5]</td></tr>
+<tr><td>PUMP_EN</td><td>S27 → 330 Ω → Gate Q1</td><td>10 kΩ Gate–Source. Diagnosis selalu LOW.</td></tr>
+<tr><td>PARK</td><td>X1 S33 ← SW1 NO; COM → 0 V</td><td>Pull-up eksternal 10 kΩ ke 3V3; park aktif LOW. Debounce usulan 20 ms.</td></tr>
+<tr><td>3V3 / 0V</td><td>X1 V terukur 3,3 V → U2 VIN + U3 VIN. X1 G → keduanya GND</td><td>Tidak mengirim 5 V ke GPIO. Semua return logika ke TB0.</td></tr>
+<tr><td>Keypad row 1-4</td><td>U2 GPA0,1,2,3 → R1,R2,R3,R4</td><td>Baris: satu LOW, yang lain high-impedance.</td></tr>
+<tr><td>Keypad col 1-3</td><td>U2 GPA4,5,6 ← C1,C2,C3</td><td>INPUT_PULLUP; satu tombol valid; multi-key ditolak.</td></tr>
+<tr><td>Merah R</td><td>U2 GPB1 (9) → 1 kΩ → R</td><td>HIGH menyala</td></tr>
+<tr><td>Kuning Y</td><td>U2 GPB0 (8) → 1 kΩ → Y</td><td>HIGH menyala</td></tr>
+<tr><td>Hijau G</td><td>U2 GPA7 (7) → 1 kΩ → G</td><td>HIGH menyala</td></tr>
+<tr><td>GND lampu</td><td>L1 GND → X1 G → TB0</td><td>Tidak ada V+ pada L1. G pada L1 berarti hijau.</td></tr>
+</tbody></table></div><p>Alamat U2 default 0x20. Modul bare IC: A0/A1/A2 ke GND untuk 0x20, RESET ditahan HIGH 3,3 V sesuai rangkaian. Breakout bisa sudah punya resistor alamat/reset. OLED dipindai untuk 0x3C/0x3D; beda alamat tidak otomatis membuktikan tipe controller.</p><p>GPIO yang dipilih tidak berbenturan satu sama lain. GPIO6-11 dicadangkan flash; GPIO0/2/5/12/15 tidak dipakai sebagai kendali beban R2; GPIO1/3 disisakan untuk serial. GPIO hanya menggerakkan input berimpedansi tinggi. Angka arus absolut GPIO bukan rating untuk motor atau lampu. [Ref.1,Ref.10]</p>
+<div aria-label="Tabel teknis; geser mendatar jika diperlukan"><table><thead><tr><th scope="col">Beban</th><th scope="col">Kabel daya</th><th scope="col">Kabel kontrol / proteksi</th></tr>
+</thead><tbody><tr><td>U4 / motor TT</td><td>B2 +5M → U4 VIN/VM; TB0 → GND; AOUT1/AOUT2 → dua kabel M1.</td><td>GPIO25 → AIN1; 26 → AIN2. B channel tidak digunakan: BIN1/2 LOW. SLP carrier acuan ditarik HIGH internal; verifikasi pada unit. [Ref.4]</td></tr>
+<tr><td>P1 / pompa</td><td>5P → P1+. P1− → Drain. Source → TB0.</td><td>S27 → 330 Ω → Gate. 10 kΩ Gate ke Source. Katoda D1 ke 5P, anoda ke Drain.</td></tr>
+</tbody></table></div><p>Pasang resistor penahan LOW sebelum menyalakan panel. Pastikan motor dan pompa tidak aktif saat reset. Setelah gangguan, perlukan konfirmasi manual sebelum mengaktifkan kembali beban.</p><p>Carrier H-bridge sudah mengelola arus induktif dua arah. Jangan memasang diode flyback tunggal melintang motor TT karena akan menghubung-singkat salah satu arah. Kapasitor lokal dan pengkabelan mengikuti carrier. [Ref.5]</p>
+<h3>Catatan yang menentukan kecocokan driver</h3><p>Pada carrier Pololu #2130, SLP ditarik HIGH oleh rangkaian board. Carrier generik dapat berbeda; jangan menyamakan label SLP dengan suplai 3V3. FLT adalah output open-drain dan tidak dihubungkan pada baseline ini. Bila dipakai untuk diagnosis, tambahkan pull-up 3,3 V dan tetapkan GPIO baru setelah audit pin. Current-limit carrier acuan belum aktif secara default; AISEN/BISEN terhubung ground. Mengaktifkannya perlu modifikasi carrier dan resistor sense sesuai datasheet, bukan perubahan software semata. [Ref.4,Ref.5]</p><p>Logika DRV8833 menerima HIGH 3,3 V pada AIN1/2 karena ambang HIGH input biasa 2 V. IN modul #5648 menerima sinyal mulai 2,5 V. Cek level keluaran MCP pada beban input; arus total bias tetap harus masuk anggaran rail 3,3 V. Gunakan satu resistor 1 kΩ per kanal RYG dan ukur arus setiap warna. [Ref.2,Ref.5,Ref.7]</p>
+<a href="https://edelweis.my.id/2026/12/12/factorylens-pilot-cnc-panel-operator-rekaman-housing-c110/#fl-pintas">↑ Kembali ke pintasan</a>
+</div>
