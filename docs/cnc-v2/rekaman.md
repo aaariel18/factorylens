@@ -1,0 +1,111 @@
+# PanelUSB 2.1, kalibrasi dan rekaman
+
+[← Daftar dokumen](README.md) · [Sumber Edelweis](https://edelweis.my.id/2026/12/12/factorylens-pilot-cnc-panel-operator-rekaman-housing-c110/)
+
+> Arsip teknis 26 Desember 2026. Prototipe belum lulus uji fisik. Gunakan PanelUSB 2.1 untuk operasi. Sketch diagnosis hanya untuk pelacakan masalah.
+
+<div>
+<a name="rekam-laptop"></a><h2>Rekam satu sesi dan periksa hasilnya</h2><p><b>Tanpa perangkat</b> — gunakan Python 3.12 dan mode <code>--uji</code>. Ini hanya memeriksa alur penyimpanan.</p><p><b>Dengan perangkat</b> — nyalakan C110 memakai adaptor bawaannya. Pastikan gambar tampil di VLC, lalu tutup VLC. Uji T/X hanya berlaku pada sketch diagnosis. Cabut daya dan pasang <a href="wiring.md#ryg-38">LED RYG</a> dengan satu resistor 1 kΩ per warna. Biarkan motor dan pompa terlepas. Sambungkan kembali hanya USB data ESP32. Gunakan PanelUSB dan rekam.py dari ZIP PanelUSB 2.1 yang sama. Setelah latihan A–D lulus, unggah <code>PanelUSB.ino</code> untuk menggantikan sketch diagnosis. Tutup Serial Monitor agar <code>rekam.py</code> bisa memakai port USB.</p><p><a href="https://drive.google.com/file/d/1mDn_cQwWZGyYiCw09kI8oqSOsml6pls7/view?usp=drivesdk">Unduh FactoryLens-PanelUSB-2.1.zip</a></p><p><b>Sebelum ekstraksi</b> · Pemegang tautan Drive dapat mengedit file. Bandingkan SHA-256 dengan nilai berikut. Jika berbeda, jangan jalankan program. <a href="unduhan.md#cek-arsip">Cara cek</a></p><pre><code>38d9fd56eb52b37ad95a157670d0fcee68122a1d2ece231f7c9dda2b3effc29a</code></pre>
+<a name="panelusb-2"></a><h3>PanelUSB 2.1 · satu kali upload untuk rekaman, wiper dan pompa</h3>
+<p><a href="https://drive.google.com/file/d/1mDn_cQwWZGyYiCw09kI8oqSOsml6pls7/view?usp=drivesdk">Unduh FactoryLens-PanelUSB-2.1.zip</a> · <a href="unduhan.md#fl-latihan">Cek SHA-256 sebelum ekstraksi</a></p><p>Buka <code>Latihan/PanelUSB/PanelUSB.ino</code> dan unggah ke ESP32 klasik 38 pin. Empat sketch lama di ZIP hanya untuk diagnosis terpisah. Untuk berpindah dari servis ke rekaman, cukup ganti program di laptop. Jangan unggah sketch lain. Gunakan <a href="wiring.md#pin-berwarna">peta kabel</a> dan <a href="daya-gpio.md#gpio-r2">tabel pin</a>.</p>
+<aside><b>Uji meja dahulu.</b> Cabut daya B2 dan B3 serta beban. Gunakan USB ESP32 saja. S1 harus bisa memutus motor dan pompa secara fisik. Tombol keypad dan software tidak menggantikan pemutus ini. Jangan uji pada CNC aktif. Belum ada validasi fisik untuk waktu sapuan, debit, arus macet atau IRLZ34N pada Gate 3,3 V.</aside>
+<h4>1. Tes tanpa kamera</h4><p>Ikuti instalasi Python di <a href="rekaman.md#rekam-usb">latihan laptop</a>. Tutup Serial Monitor dan rekam.py. Dari folder Latihan, pilih perintah sesuai sistem operasi dan ganti port dengan port ESP32.</p>
+<p>Windows PowerShell</p><pre><code>.\.venv\Scripts\python.exe servis.py --port COM5</code></pre><p>Linux</p><pre><code>.venv/bin/python servis.py --port /dev/ttyUSB0</code></pre>
+<p>Tunggu <b>SERVIS</b> di OLED. SW1 memakai COM ke GND dan NO ke S33 dengan pull-up 10 kΩ ke 3,3 V. Tekan untuk melihat PARKIR, lepas untuk melihat LEPAS. Jika terbalik atau tidak berubah, matikan daya dan cek kontak. Kabel putus bisa terbaca LEPAS dan korslet ke GND bisa terbaca PARKIR.</p>
+<a name="kalibrasi-21"></a><h4>Kalibrasi lewat keypad dan OLED</h4><p><b>Upload PanelUSB 2.1 satu kali.</b> Selanjutnya ubah waktu lewat menu. Microswitch SW1 tetap menentukan titik parkir. Menu mengatur batas waktu gerak, bukan sudut sapuan atau kecepatan motor.</p>
+<ol><li>Matikan S1 dan lepaskan suplai B2 serta B3. Pertahankan USB data ESP32 dan jalankan <code>servis.py</code> seperti di atas. Jangan buka <code>rekam.py</code> bersamaan.</li><li>Tunggu <b>SERVIS</b> tanpa gerakan, FAULT atau pilihan 9 yang masih aktif. Tekan <b>8</b> untuk membuka KALIBRASI. Output gerak dinonaktifkan saat menu terbuka.</li><li>Gunakan <b>2 / 8</b> untuk memilih baris sebelumnya atau berikutnya. Tekan <b>4 / 6</b> untuk mengurangi atau menambah nilai. Tekan dan lepaskan tiap tombol.</li><li>Tekan <b>*</b> untuk memeriksa empat nilai. Saat muncul SIMPAN KE ESP32?, tekan <b>*</b> lagi. Tunggu <b>TERSIMPAN</b> dan tekan <b>#</b> untuk keluar. Sebelum konfirmasi terakhir, # membatalkan draf. Tombol <b>0</b> memuat nilai awal sebagai draf yang masih perlu dikonfirmasi.</li></ol>
+<div aria-label="Kalibrasi dalam milidetik"><table><thead><tr><th>Menu</th><th>Awal</th><th>Rentang</th><th>Langkah</th><th>Fungsi</th></tr>
+</thead><tbody><tr><td>Semprot</td><td>250 ms</td><td>50–500 ms</td><td>25 ms</td><td>Lama pompa aktif</td></tr>
+<tr><td>Lepas</td><td>600 ms</td><td>100–1.000 ms</td><td>50 ms</td><td>Batas waktu SW1 lepas sejak motor mulai</td></tr>
+<tr><td>Siklus</td><td>2.500 ms</td><td>500–4.000 ms</td><td>100 ms</td><td>Batas kembali ke SW1 sejak motor mulai</td></tr>
+<tr><td>Stabil</td><td>200 ms</td><td>100–500 ms</td><td>25 ms</td><td>Jeda sebelum memeriksa parkir setelah motor mati</td></tr>
+</tbody></table></div>
+<p><b>Contoh dari pengaturan awal.</b> Tekan <code>8 → 6 → * → * → #</code> untuk mengubah Semprot dari 250 ke 275 ms. Dengan beban tetap terputus, reset ESP32, sambungkan kembali servis.py dan buka menu 8. Pastikan Semprot terbaca 275 ms. Untuk kembali ke nilai awal dari dalam menu, tekan <code>0 → * → * → #</code>.</p>
+<p><b>Jika tidak bisa menyimpan</b>, pastikan Siklus setidaknya 200 ms lebih lama dari Lepas. Draf ditutup setelah 60 detik tanpa input atau saat servis terputus. Empat nilai disimpan bersama di <a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/api/preferences.html">NVS ESP32 melalui Preferences</a> dan dibaca ulang untuk diperiksa. Penghapusan flash bisa menghilangkan data. Jika muncul NVS GAGAL atau NVS ERROR, gerakan diblokir. Biarkan S1 mati, periksa catu dan partisi, lalu coba simpan nilai awal dan cek lagi setelah reset.</p>
+<aside>Rentang menu adalah batas perangkat lunak. Ukur waktu dan arus unit nyata di meja, ubah satu nilai per uji dan jangan memperpanjang timeout untuk mengatasi mekanisme macet. Uji fisik penyimpanan setelah listrik dicabut belum dilakukan.</aside><h4>2. Pilih perintah saat PARKIR</h4><p>Perintah hanya diterima dalam <b>SERVIS</b> atau <b>REKAM</b> dengan komunikasi aktif. Tekan <b>9</b>, lepaskan, lalu pilih satu angka dalam tiga detik. Jangan tekan bersamaan. Mulai rekaman tidak memicu gerakan otomatis.</p>
+<ul><li><b>9 lalu 1</b> · Wiper satu siklus. S25 HIGH, S26 LOW. Engkol bergerak searah. SW1 harus lepas stabil lalu tertekan kembali. Kedua input kembali LOW saat kontak kembali. Motor dapat meluncur setelah daya penggerak berhenti.</li><li><b>9 lalu 2</b> · Pompa saja. S27 HIGH mengikuti Semprot (awal 250 ms). SW1 harus tetap di posisi PARKIR.</li><li><b>9 lalu 3</b> · Semprot, matikan pompa, kemudian satu siklus wiper. Tidak ada sensor aliran. Periksa sendiri bahwa kaca basah sebelum uji sapuan.</li><li><b>#</b> · Batalkan pilihan. Saat siklus berjalan, perintah ini mematikan output dan mengunci FAULT. <b>Saat REKAM, # juga mengakhiri video.</b></li></ul>
+<h4>3. Periksa sinyal tanpa beban dengan nilai awal</h4><ol><li>Gunakan logic analyzer kompatibel 3,3 V di S25, S26 dan S27 terhadap GND. Pastikan ketiganya LOW saat boot. Tahan SW1 sampai PARKIR. Uji 9 lalu 2. Hanya S27 boleh aktif.</li><li>Uji 9 lalu 1. Saat motor diperintahkan bergerak, lepas SW1 sebelum 600 ms dengan waktu stabil 20 ms. Tekan lagi sebelum 2.500 ms sejak motor mulai. Pertahankan parkir selama pemeriksaan 200 ms. Untuk 9 lalu 3, tunggu semprotan selesai sebelum melepas SW1.</li><li>Ulangi dengan SW1 terus ditekan, lalu pada uji berbeda tanpa kembali ke parkir. Harapkan output LOW dan FAULT merah. Putus daya beban, periksa penyebab, kembalikan mekanisme ke parkir dengan aman tanpa daya, lalu reset ESP32. Tidak ada pencarian parkir otomatis. Jangan menyambung ulang S1 saat perintah masih aktif.</li></ol>
+<p>Gunakan <a href="rekaman.md#kalibrasi-21">menu 8</a> untuk menyetel waktu. Ukur gerakan tanpa linkage dengan catu berbatas arus dan periksa lintasan manual sebelum merakit. Perubahan waktu tidak memerlukan upload ulang. Periksa kelayakan driver pompa, isi jalur air dan gunakan baki terpisah sebelum uji basah.</p>
+<p>Task penggerak memerintahkan OFF dan mengunci gangguan saat siklus aktif jika pesan laptop tidak diperbarui selama 1,5 detik, loop panel tertahan sekitar 400 ms atau status keluar dari mode yang diizinkan. Ini bergantung pada task yang masih berjalan. Indikator PUTUS memiliki batas terpisah 4,5 detik. FAULT mengalahkan warna rekaman, jadi lihat juga OLED dan log laptop.</p><p>Setelah semua output mati, putus daya beban dan tekan <b>Ctrl+C</b> di laptop. Tutup servis.py sebelum menjalankan rekam.py. Untuk uji pertama dengan kamera, biarkan beban tetap terlepas.</p><a name="ryg-status"></a><h3>Lampu otomatis saat merekam</h3><p>Panel membaca status dari laptop lewat USB 115200 baud. Tekan <b>0 → 7 → *</b>. Tunggu hijau sebelum memperlihatkan penanda pertama. Tekan <b>#</b> untuk mengakhiri sesi.</p><ul><li><b>Kuning · SERVIS, TUNGGU USB, SIAP, KODE, MULAI, SIMPAN.</b> Lihat OLED untuk membedakan tahap persiapan dan penyimpanan.</li><li><b>Hijau · REKAM.</b> Laptop sudah mengirim frame ke penulis video dan ukuran AVI bertambah dari ukuran awal. Penyangga video bisa menunda lampu hijau. Periksa hasil akhir setelah sesi.</li><li><b>Merah · FAULT, GAGAL atau PUTUS.</b> Selama panel mendapat daya, PUTUS muncul jika status aktif tidak diperbarui lebih dari 4,5 detik. Sebelum perekam berjalan ini wajar. Saat merekam, cek terminal, USB dan stream kamera. Bila USB dicabut, panel dapat mati total.</li><li><b>Padam · pastikan OLED menampilkan SELESAI.</b> Perekam sudah membaca ulang jumlah frame yang ditulis dan menyimpan laporan. Buka AVI dan cocokkan CSV. Lampu padam saja tidak membuktikan sesi berhasil.</li></ul><p>SELESAI dan GAGAL bertahan hingga ada status baru atau reset. Jika LED tertukar, matikan daya dan periksa R → GPB1 (9), Y → GPB0 (8), G → GPA7 (7) dan GND bersama. Angka dalam kurung adalah indeks MCP23017.</p>
+<details><summary>Versi dan hasil uji perangkat lunak</summary><p>PanelUSB 2.1 berhasil dikompilasi ulang di Arduino CLI 1.6.1, ESP32 Dev Module (<code>esp32:esp32:esp32</code>), core 2.0.17. Pustaka Adafruit MCP23017 2.3.2, BusIO 1.17.4, GFX 2.0.1 dan SSD1306 2.5.18. PanelUSB memakai 312.285 byte program dan 22.048 byte variabel global. Pastikan modul 38 pin adalah ESP32 klasik WROOM yang cocok dengan target ini.</p><p>Uji sintetis Python 3.12.16 menghasilkan AVI 30 frame dan CSV UJI. Simulasi serial dan kamera mencakup START ganda, penyimpanan dan aliran terputus. Simulasi panel memeriksa perpindahan warna, batas waktu dan status akhir. Simulasi versi 2.1 dengan NVS tiruan memeriksa edit, batal, validasi batas, simpan, muat ulang, kesalahan tulis dan penerapan waktu pada output simulasi. Pada versi 2.0 simulasi C++ memeriksa logika gerak normal, kontak memantul, timeout, pembatalan dan hilangnya komunikasi. Program servis diuji melalui port serial virtual. Uji fisik ESP32, penggerak, LED, Tapo dan CNC masih diperlukan.</p></details><p><b>Target uji</b> — pilih profil 07, tekan * untuk mulai, tunggu beberapa detik lalu tekan # untuk selesai. Putar AVI dan cocokkan sesi dengan catatan CSV. Jika hanya CSV yang muncul, periksa aliran kamera sebelum mengulang.</p>
+<a name="rekam-usb"></a><h3>8A. Coba rekam satu sesi di laptop</h3>
+<p><strong>Mulai dengan laptop saja.</strong> Mode <code>--uji</code> membuat gambar simulasi. Anda bisa memeriksa bahwa video dan laporan tersimpan tanpa ESP32, Tapo atau server. Unduh <a href="unduhan.md#fl-latihan">program latihan</a> dan cocokkan SHA-256 terlebih dahulu.</p>
+<a name="fl-rekam-laptop"></a><h3>Uji pertama tanpa kamera</h3>
+<ol><li>Pasang Python 3.12 64-bit pada laptop.</li>
+<li>Bandingkan <a href="unduhan.md#cek-arsip">SHA-256 arsip latihan</a> dengan yang tercantum pada kartu unduhan.</li>
+<li>Ekstrak arsip ke folder lokal yang dapat ditulisi.</li>
+<li>Buka folder <code>Latihan</code> yang memuat <code>rekam.py</code> dan <code>requirements.txt</code>.</li>
+<li>Buka terminal dari folder tersebut. Di Windows, klik kanan tempat kosong di folder lalu pilih <strong>Open in Terminal</strong>.</li>
+<li>Jalankan tiga perintah sesuai sistem operasi, satu baris setiap kali. Tunggu setiap perintah selesai.</li></ol>
+<p><strong>Windows · PowerShell</strong></p>
+<pre><code>py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe rekam.py --uji</code></pre>
+<p><strong>Ubuntu dengan Python 3.12 dan modul venv</strong></p>
+<pre><code>python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python rekam.py --uji</code></pre>
+<p>Contoh keluaran saat uji berhasil. Nama berkas mengikuti waktu laptop.</p>
+<pre><code>SIAP
+KODE 0
+KODE 07
+MULAI
+REKAM
+SIMPAN
+SELESAI
+hasil-uji/CNC07_07_...avi | 30 frame | hasil-uji/laporan.csv</code></pre>
+<div><p><strong>Jeda · Video tiga detik dapat diputar?</strong></p><p>Buka AVI di VLC. Angka pada gambar harus berubah. Buka laporan.csv dan cari baris terbaru dengan 30 frame dan status UJI. Ini membuktikan proses simpan dan baca ulang pada laptop.</p><details><summary>Belum berhasil? Buka langkah perbaikan</summary><p>Jika requirements.txt tidak ditemukan, terminal dibuka di folder yang salah. Jika venv belum ada di Ubuntu 24.04, instal paket python3.12-venv. Jika cv2 atau serial tidak ditemukan, gunakan Python di .venv untuk instalasi dan menjalankan skrip. Periksa ruang kosong dan izin tulis folder.</p></details></div>
+<h3>Sambungkan panel ke kamera melalui laptop</h3><p>Untuk uji dengan perangkat, laptop menerima tombol dari ESP32 melalui USB. Tapo mengirim gambar melalui jaringan lokal. Program <code>rekam.py</code> menyimpan video AVI dan laporan CSV, lalu mengirim status ke OLED dan lampu RYG. Biarkan catu motor dan pompa terlepas.</p><div><p><strong>Hasil akhir latihan</strong></p><p>Tekan <strong>0 → 7 → * → #</strong> untuk satu sesi. Simpan dua kertas bertuliskan MULAI dan SELESAI di dekat kamera. Gunakan keduanya untuk membuktikan bahwa berkas yang diputar memang berasal dari sesi yang baru direkam.</p></div>
+<ol><li>Pastikan <a href="diagnosis.md#langkah-b">uji alamat I²C</a> sudah lulus.</li>
+<li>Pastikan <a href="diagnosis.md#langkah-d">dua belas tombol</a> terbaca satu per tekanan.</li>
+<li>Buka <code>PanelUSB/PanelUSB.ino</code> di Arduino IDE.</li>
+<li>Ganti <code>OLED_ADDR</code> jika hasil pindai layar adalah 0x3D.</li>
+<li>Unggah program ke ESP32 uji.</li>
+<li>Periksa tulisan TUNGGU USB atau PUTUS pada OLED. Keduanya wajar saat program laptop belum berjalan.</li>
+<li>Tutup Serial Monitor agar port USB bebas.</li>
+<li>Uji alamat <code>rtsp://192.168.2.51:554/stream2</code> di VLC memakai IP kamera Anda dan akun kamera lokal.</li>
+<li>Tutup VLC setelah gambar terbukti bergerak.</li>
+<li>Tutup laporan.csv jika sedang dibuka di aplikasi spreadsheet.</li>
+<li>Cari port dengan perintah pertama di bawah.</li>
+<li>Ganti port contoh pada baris kedua dengan port yang baru terdeteksi.</li>
+<li>Jalankan perintah kedua.</li></ol>
+<p><strong>Windows</strong></p>
+<pre><code>.\.venv\Scripts\python.exe -m serial.tools.list_ports
+.\.venv\Scripts\python.exe rekam.py --port COM5</code></pre>
+<p><strong>Ubuntu</strong></p>
+<pre><code>.venv/bin/python -m serial.tools.list_ports
+.venv/bin/python rekam.py --port /dev/ttyUSB0</code></pre>
+<p>Gunakan terminal interaktif di jaringan privat. Isi kata sandi hanya pada prompt tersembunyi. Aplikasi membutuhkan sekurangnya 512 MiB ruang kosong untuk mulai dan dapat berhenti bila sisa ruang mendekati 128 MiB. Besarnya file tergantung gambar yang diterima.</p>
+<ol><li>Ketik alamat IPv4 lokal kamera tanpa port.</li>
+<li>Masukkan nama akun kamera lokal.</li>
+<li>Masukkan kata sandi kamera saat diminta. Karakter tidak ditampilkan.</li>
+<li>Tunggu OLED dan terminal menampilkan <strong>SIAP</strong>.</li>
+<li>Tekan <strong>0</strong> hingga terlihat KODE 0.</li>
+<li>Tekan <strong>7</strong> hingga terlihat KODE 07. Jika salah, tekan # sebelum memulai untuk membersihkan pilihan.</li>
+<li>Tekan <strong>*</strong> satu kali.</li>
+<li>Tunggu status <strong>REKAM</strong>.</li>
+<li>Perlihatkan kertas MULAI selama lima detik.</li>
+<li>Ganti dengan kertas SELESAI selama lima detik.</li>
+<li>Tekan <strong>#</strong> satu kali.</li>
+<li>Tunggu <strong>SIMPAN</strong> berubah menjadi <strong>SELESAI</strong>.</li>
+<li>Putar AVI terbaru dari folder <code>rekaman</code> di VLC.</li>
+<li>Cocokkan nama file dengan baris terakhir pada <code>rekaman/laporan.csv</code>.</li></ol>
+<div><p><strong>Jeda · Kedua penanda terlihat berurutan dan CSV hanya bertambah satu baris?</strong></p><p>Status OK berarti semua frame yang ditulis dapat dibaca kembali. Setelah aplikasi keluar, SELESAI tetap tampil jika panel tidak reset. Jika port memicu reset, panel kembali ke TUNGGU USB lalu PUTUS. Jalankan kembali perintah --port untuk sesi baru.</p><details><summary>Belum berhasil? Buka langkah perbaikan</summary><p>Jika tampil ERR OLED, cocokkan IC dan alamat layar. Jika port sibuk, tutup Serial Monitor. Jika akses RTSP gagal, cek stream2 di VLC dengan akun lokal. Bila muncul PERIKSA, pisahkan file parsial, cek Wi-Fi kamera, kabel USB dan disk, lalu ulangi uji. Jangan menggunakan rekaman parsial untuk laporan produksi.</p></details></div>
+<div><p><strong>Batas latihan USB</strong></p><p>Satu kamera, satu profil 07, satu sesi maksimal sekitar 60 detik. Perekam memakai MJPEG pada 10 fps tetap tanpa suara. Saat jaringan terlambat, durasi putar bisa berbeda dari waktu sebenarnya. Cek log laptop dan putar berkas. Lampu hijau menandakan status penulisan selama sesi. Pemeriksaan file lengkap dilakukan saat sesi ditutup. Uji perangkat lunak memakai gambar sintetis dan sambungan serial simulasi, termasuk kondisi gambar putus dan START ganda. Integrasi Tapo dan ESP32 fisik tetap perlu dibuktikan.</p></div>
+<a name="server-produksi"></a><h3>8B. Melanjutkan ke server FactoryLens</h3>
+<p>Gunakan bagian ini ketika aplikasi server, repositori, akun dan dokumentasi API milik instalasi Anda sudah tersedia. Paket latihan hanya menjalankan perekam USB lokal. Untuk pengembangan jaringan, cocokkan bagian berikut dengan API yang benar-benar terpasang.</p>
+<ol>
+<li>Pastikan API health dapat diakses dari segmen sel CNC, lalu buat entri mesin dan kamera.</li>
+<li>Konfigurasikan RTSP/ONVIF kamera dengan kredensial lokal dan reservasi IP.</li>
+<li>Tentukan resolusi, FPS, kualitas kompresi, lokasi simpan, kapasitas retensi, dan aturan pembersihan.</li>
+<li>Tambahkan profil pekerjaan melalui admin: kode profil, nama, instruksi, versi, status aktif, dan tanggal perubahan.</li>
+<li>Uji satu sesi pendek: mulai, pastikan file muncul, akhiri, putar ulang file, lalu cocokkan metadata dengan laporan.</li>
+<li>Aktifkan log layanan, health check, rotasi log, backup konfigurasi, serta pemantauan disk.</li>
+</ol>
+<p><strong>Verifikasi API sebelum memasang tombol operator.</strong> Daftar endpoint di bagian firmware adalah contoh kontrak, bukan jaminan endpoint itu sudah ada. Buka dokumentasi/source backend untuk melihat route nyata, metode HTTP, nama field, autentikasi, respons error, dan aturan sesi aktif. Buat satu profil uji nonproduksi. Dari server/API, buktikan health check, daftar profil, START, status sesi, dan FINISH bekerja sebelum tombol ESP32 mengirim permintaan.</p>
+<p>Jika server hanya menampilkan halaman tetapi belum ada API atau service video, hentikan integrasi firmware di tahap jaringan. Catat API yang belum tersedia sebagai pekerjaan backend; jangan membuat indikator hijau berdasarkan respons buatan atau sekadar koneksi Wi-Fi.</p>
+<p>Gunakan nama file yang konsisten, misalnya <code>{operator}_{YYYY-MM-DD}_{HH-MM}_{nama-proses}_{no-urut}.mp4</code>. Validasi nama agar karakter khusus tidak merusak path. Simpan video di disk data, bukan direktori sementara container. Batasi retensi dan lakukan uji pemulihan backup. Jika stream terputus atau disk penuh, sesi harus ditandai gagal/parsial dan operator diberi peringatan.</p>
+<div><p><strong>Jeda · Apakah integrasi jaringan sudah bisa dipakai?</strong></p><p>Lanjutkan ke uji server bila endpoint nyata sudah terverifikasi. Untuk latihan USB, gunakan CSV lokal sebagai hasil akhir.</p><details><summary>Belum berhasil? Buka langkah perbaikan</summary><p>Jangan memakai endpoint contoh seolah layanan itu sudah terpasang. Ulangi latihan lokal untuk memisahkan masalah panel dari masalah server.</p></details></div>
+</details>
+<a href="https://edelweis.my.id/2026/12/12/factorylens-pilot-cnc-panel-operator-rekaman-housing-c110/#fl-pintas">↑ Kembali ke pintasan</a>
+</div>
