@@ -1,5 +1,7 @@
 # FactoryLens CNC · Panduan teknis V.2
 
+**[Mulai tutorial V.2 di Edelweis](https://edelweis.my.id/2026/12/26/factorylens-cnc-v2-panduan-esp32-tapo-c110/)**
+
 [Dokumentasi asal di Edelweis](https://edelweis.my.id/2026/12/12/factorylens-pilot-cnc-panel-operator-rekaman-housing-c110/) · [Proyek FactoryLens](../../README.md)
 
 Versi panduan **V.2** memakai paket **PanelUSB 2.1**. Ini dokumentasi prototipe CNC, terpisah dari aplikasi utama di repo. Mulai dengan laptop dan USB. Jangan aktifkan aktuator sebelum pemeriksaan daya, mekanik dan pemutus fisik. Catat hasil aktual sebelum pemasangan mesin.
