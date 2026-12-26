@@ -99,6 +99,8 @@ The software path and first camera installation are complete, but **real CNC fie
 
 ## CNC field prototype
 
+**[Panduan teknis FactoryLens CNC V.2 · Bahasa Indonesia](docs/cnc-v2/README.md)** — BOM, wiring, PanelUSB 2.1, camera enclosure, calibration and acceptance tests. The USB training kit uses its own Python environment, separate from the application quick start below.
+
 ![FactoryLens CNC field prototype](docs/assets/factorylens-field-prototype.jpg)
 
 The first physical camera has now been installed on the CNC prototype bracket. The installation provides a close observation angle toward the spindle/work area and moves the project from camera-placement experiments into real field-validation work. Mounting, collision/vibration, ROI, cable-routing, stream stability, and audio still require validation under actual machine operation.
