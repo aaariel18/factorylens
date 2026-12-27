@@ -202,6 +202,9 @@ See:
 
 ## Integration status
 
+The optional [MQTT event output](docs/MQTT_OUTPUT.md) publishes existing
+machine-event metadata to a configured broker. It does not control machines.
+
 - [x] RTSP frame source with reconnect and frame metadata
 - [x] RTSP field-validation CLI harness
 - [x] three-finger gesture trigger core + optional hand-landmark adapter
