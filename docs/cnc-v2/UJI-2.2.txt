@@ -1,0 +1,8 @@
+Paket 2.2 • rekam.py + firmware PanelUSB 2.1.1 tanpa perubahan.
+Python 3.12, OpenCV 5.1.0. Jalankan python test_rekam.py dari Latihan.
+Simulasi USB, RTSP dan waktu dengan AVI MJPEG asli, bukan pengujian perangkat.
+Lulus: sesi 65 s lalu sesi 4 s, batas 65 s dan segmen 1 menit,
+koneksi putus (PERIKSA, lalu sesi baru) dan sisa disk kecil (PERIKSA).
+Uji terpisah penulis video dengan jam nyata sekitar 65 s dan gambar sintetis:
+650 frame 640x360 terbaca kembali, dua AVI 601 + 49 frame.
+Belum diuji: kamera, port fisik, pompa, interlock, beban mesin, jaringan dan operasi panjang.
