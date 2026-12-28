@@ -6,6 +6,108 @@
 
 <p><strong>PanelUSB 2.1.1 · ESP32 WROOM 38 pin.</strong> Pilih ESP32 Dev Module (core 2.0.17). Lepas daya motor dan pompa. Gunakan USB data ESP32 saja. Periksa jumper X1 dan ukur V–G 3,3 V sebelum menyambung modul. Unggah hanya <code>Latihan/PanelUSB/PanelUSB.ino</code>.</p><ul><li>S21 SDA dan S22 SCL untuk OLED dan MCP23017. S33 ke NO sakelar parkir, COM ke GND, pull-up 10 kΩ ke 3V3. Saat ditekan harus terbaca PARKIR.</li><li>S25 ke AIN1, S26 ke AIN2 (tetap LOW saat gerak satu arah), masing-masing dengan pull-down 10 kΩ. S27 ke gate Q1 lewat 330 Ω, 10 kΩ dari gate ke source. Verifikasi driver pompa pada 3,3 V sebelum memasang beban.</li><li>MCP23017 memakai GPA0–3 untuk baris, GPA4–6 untuk kolom. GPB1 merah, GPB0 kuning, GPA7 hijau. Pakai 1 kΩ per warna dan GND bersama.</li></ul><p>Firmware memeriksa konflik GPIO saat kompilasi. Kompilasi dan simulasi logika lulus. Kontinuitas X1, arus beban dan fungsi pada mesin belum diuji.</p>
 
+<h3 id="lan-op1">Jaringan dua LAN · dari laptop sampai kamera</h3>
+<p><strong>Contoh lab, belum diuji pada jaringan Anda.</strong> Gunakan Ubuntu Server 24.04 khusus lab dengan dua port Ethernet dan laptop Windows 11 atau Ubuntu. Laptop menjalankan rekam.py dan menerima USB ESP32. Server meneruskan video, bukan penyimpan rekaman. Jika kamera sudah bisa dibuka langsung, lanjutkan ke uji VLC tanpa mengganti jaringan.</p>
+<p>Gunakan switch terpisah dari produksi. Sambungkan laptop dan LAN1 server ke switch, LAN2 ke satu port LAN TL-WR844N. Kamera memakai Wi-Fi 2,4 GHz. Matikan Wi-Fi dan VPN laptop selama uji agar hasil benar-benar melalui server. Semua alamat berikut memakai /24 (255.255.255.0). Pastikan tidak bentrok dengan jaringan lain.</p>
+<ul><li>Laptop Ethernet <strong>192.168.10.20</strong>, tanpa gateway pada port lab.</li><li>LAN1 server <strong>192.168.10.1</strong> di enp1s0. LAN2 <strong>192.168.2.1</strong> di enp2s0. Keduanya tanpa default gateway di lab terisolasi.</li><li>TL-WR844N <strong>192.168.2.2</strong> untuk administrasi. Tapo C110 <strong>192.168.2.51</strong> dengan gateway <strong>192.168.2.1</strong>. Kamera mengirim balasan lewat LAN2 server.</li></ul>
+<details><summary>1 · Siapkan server dan alamat kedua port</summary>
+<p>Kerjakan dari konsol lokal. Saat internet masih tersedia, pasang paket di bawah. Catat konfigurasi awal dan cocokkan nama port dengan mencabut satu kabel bergantian. Ganti enp1s0 dan enp2s0 di semua contoh jika berbeda. Jangan menimpa konfigurasi kantor, cloud-init, Docker, UFW atau firewall yang sudah aktif. Contoh ini memerlukan server lab bersih dengan Netplan networkd, tanpa aturan lain atau DHCP lain pada LAN2.</p>
+<pre style="overflow-x:auto;white-space:pre"><code>sudo apt update
+sudo apt install nftables dnsmasq-base
+ip -br link
+ip -br addr
+ip route
+sudo netplan get
+sudo nft list ruleset
+sysctl net.ipv4.ip_forward
+sudo cp -a /etc/netplan /root/netplan-sebelum-op1
+sudo cp -a /etc/nftables.conf /root/nft-sebelum-op1.conf</code></pre>
+<p>Lepaskan koneksi internet lab. Edit definisi yang ada dengan sudo nano pada berkas YAML aktif di /etc/netplan/. Jangan mendefinisikan port dua kali. Gunakan spasi dan pertahankan konfigurasi perangkat lain.</p>
+<pre style="overflow-x:auto;white-space:pre"><code>network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp1s0:
+      dhcp4: false
+      addresses: [192.168.10.1/24]
+    enp2s0:
+      dhcp4: false
+      addresses: [192.168.2.1/24]</code></pre>
+<p>Jalankan <code>sudo netplan generate</code> lalu <code>sudo netplan try</code>. Konfirmasi hanya jika benar. Periksa <code>ip -br addr</code> dan <code>ip route</code>. Kedua subnet harus muncul sebagai jaringan langsung. Server tidak memerlukan static route tambahan.</p></details>
+<details><summary>2 · Siapkan TL-WR844N dan Tapo C110</summary>
+<p>Jika kamera baru, lakukan pairing dan buat Camera Account lebih dahulu di Wi-Fi 2,4 GHz berinternet yang Anda kelola. Catat MAC Wi-Fi kamera. Siapkan AP lab dengan SSID, keamanan dan kata sandi yang sama, lalu matikan hotspot awal. Jangan memakai SSID produksi. Jaringan lab ini tidak menyediakan internet atau akses cloud.</p>
+<p>Contoh mengikuti gambar dengan AP manual LAN-ke-LAN. Pisahkan WR844N dari server, sambungkan laptop langsung dan gunakan DHCP sementara. Masuk ke tplinkwifi.net atau alamat gateway pada ipconfig. Cadangkan pengaturan. Di Network → LAN, set IP 192.168.2.2/24. Masuk kembali memakai IP baru dari laptop sementara 192.168.2.20/24. Nonaktifkan DHCP Server. Atur Wi-Fi utama WPA2-AES, matikan isolasi klien dan WPS, simpan lalu reboot. Kosongkan WAN. Jika memilih mode Access Point bawaan, ikuti port uplink sesuai manual revisi perangkat dan pastikan DHCP AP mati. Jangan pasang dua uplink.</p>
+<p>Pasang LAN2 ke AP. Kembalikan laptop ke switch. Di server jalankan DHCP khusus LAN2 berikut. Ganti AA:BB:CC:DD:EE:FF dengan MAC C110 asli. Alamat .51 sengaja di luar pool dinamis. Jangan menjalankan dua DHCP pada segmen yang sama.</p>
+<pre style="overflow-x:auto;white-space:pre"><code>sudo nano /etc/factorylens-dhcp.conf</code></pre>
+<pre style="overflow-x:auto;white-space:pre"><code>port=0
+interface=enp2s0
+bind-dynamic
+dhcp-range=192.168.2.100,192.168.2.120,255.255.255.0,12h
+dhcp-host=AA:BB:CC:DD:EE:FF,192.168.2.51
+dhcp-option=3,192.168.2.1
+dhcp-option=6
+log-dhcp</code></pre>
+<p>Buat <code>/etc/systemd/system/factorylens-dhcp.service</code> dengan sudo nano.</p>
+<pre style="overflow-x:auto;white-space:pre"><code>[Unit]
+Description=DHCP kamera FactoryLens
+After=network-online.target
+Wants=network-online.target
+[Service]
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/etc/factorylens-dhcp.conf
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target</code></pre>
+<pre style="overflow-x:auto;white-space:pre"><code>sudo dnsmasq --test --conf-file=/etc/factorylens-dhcp.conf
+sudo systemctl daemon-reload
+sudo systemctl enable --now factorylens-dhcp
+sudo journalctl -u factorylens-dhcp -n 30</code></pre>
+<p>Nyalakan ulang kamera dengan DHCP aktif. Cari DHCPACK untuk .51 dan MAC yang benar. Jika belum ada, cek SSID, MAC, kabel LAN2 dan layanan DHCP. Uji dari server dengan <code>timeout 5 bash -c 'echo &gt; /dev/tcp/192.168.2.51/554' &amp;&amp; echo OK</code>. Selesaikan masalah di sisi kamera dahulu jika gagal.</p></details>
+<details><summary>3 · Aktifkan routing terbatas di Ubuntu Server</summary>
+<p>Contoh ini hanya untuk server lab dengan forwarding awal 0 dan ruleset kosong. Tambahkan blok berikut di akhir /etc/nftables.conf melalui sudo nano. Aturan ini menolak penerusan lain, termasuk IPv6. Kebijakan ini tidak mengatur akses ke layanan milik server sendiri. Jangan gunakan di router bersama.</p>
+<pre style="overflow-x:auto;white-space:pre"><code>table inet factorylens {
+  chain forward {
+    type filter hook forward priority 0; policy drop;
+    iifname "enp1s0" oifname "enp2s0" ip saddr 192.168.10.20 ip daddr 192.168.2.51 tcp dport 554 ct state new,established counter accept
+    iifname "enp2s0" oifname "enp1s0" ip saddr 192.168.2.51 ip daddr 192.168.10.20 tcp sport 554 ct state established counter accept
+  }
+}</code></pre>
+<p>Jalankan satu per satu. Jika ada galat, berhenti. Pastikan kedua aturan terlihat sebelum mengaktifkan forwarding. Tidak diperlukan NAT atau port forwarding internet.</p>
+<pre style="overflow-x:auto;white-space:pre"><code>sudo nft -c -f /etc/nftables.conf
+sudo systemctl enable nftables
+sudo systemctl restart nftables
+sudo nft list chain inet factorylens forward
+sudo sysctl -w net.ipv4.ip_forward=1</code></pre>
+<p>Pengaktifan ini sementara. Setelah uji rekaman lulus, agar forwarding baru aktif sesudah firewall saat boot, buat <code>/etc/systemd/system/factorylens-route.service</code> dengan isi berikut.</p>
+<pre style="overflow-x:auto;white-space:pre"><code>[Unit]
+Description=Routing lokal FactoryLens
+Requires=nftables.service
+After=nftables.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/usr/sbin/nft list chain inet factorylens forward
+ExecStart=/usr/sbin/sysctl -w net.ipv4.ip_forward=1
+ExecStop=/usr/sbin/sysctl -w net.ipv4.ip_forward=0
+[Install]
+WantedBy=multi-user.target</code></pre>
+<p>Jalankan <code>sudo systemctl daemon-reload</code> lalu <code>sudo systemctl enable --now factorylens-route</code>. Setelah reboot cek ulang sysctl, aturan nft dan DHCP. Jangan mematikan firewall ketika forwarding masih aktif.</p></details>
+<details><summary>4 · Atur laptop dan uji rute ke satu kamera</summary>
+<p><strong>Windows 11.</strong> Buka ncpa.cpl → Ethernet → Properties → IPv4. Isi 192.168.10.20 dan mask 255.255.255.0. Gateway dan DNS port lab kosong. Di PowerShell Administrator cek indeks Ethernet. Ganti 12 dengan ifIndex yang benar. Jika sudah ada rute .51, periksa dahulu dan jangan menimpanya.</p>
+<pre style="overflow-x:auto;white-space:pre"><code>Get-NetAdapter
+ping 192.168.10.1
+route -p add 192.168.2.51 mask 255.255.255.255 192.168.10.1 if 12
+route print 192.168.2.51
+Test-NetConnection 192.168.2.51 -Port 554</code></pre>
+<p>Target <code>TcpTestSucceeded : True</code> dengan SourceAddress 192.168.10.20. Ping ke kamera boleh gagal karena filter hanya mengizinkan RTSP TCP.</p>
+<p><strong>Ubuntu Desktop.</strong> Settings → Network → Wired → IPv4 → Manual. Isi 192.168.10.20/24 tanpa gateway. Pada Routes tambahkan 192.168.2.51, mask 255.255.255.255, gateway 192.168.10.1. Terapkan dan sambungkan ulang.</p>
+<pre style="overflow-x:auto;white-space:pre"><code>ip route get 192.168.2.51
+timeout 5 bash -c 'echo &gt; /dev/tcp/192.168.2.51/554' &amp;&amp; echo OK</code></pre>
+<p>Harus lewat 192.168.10.1 dengan sumber .20. Jika port hanya bisa dibuka dari server, periksa gateway kamera, rute laptop, forwarding dan penghitung paket <code>sudo nft list chain inet factorylens forward</code>. Jangan membuka semua port.</p></details>
+<details><summary>5 · Pastikan video dan berkas rekaman dapat dibaca</summary>
+<p>Pilih RTP melalui RTSP (TCP) pada pengaturan Input/Codecs VLC atau jalankan <code>vlc --rtsp-tcp rtsp://192.168.2.51:554/stream2</code> bila VLC tersedia di PATH. Gunakan Camera Account lokal. Jika port terbuka tetapi layar gelap, cek mode privasi, kredensial dan transport TCP. Tutup VLC sebelum menjalankan rekam.py. Ikuti langkah di bawah sampai SELESAI, lalu putar AVI dan cocokkan CSV. Ulangi sesudah reboot. Catat hasil aktual. Mode --uji tidak membuktikan kamera dapat diakses.</p>
+<p><strong>Pemulihan lab.</strong> Hapus rute Windows dengan <code>route delete 192.168.2.51 mask 255.255.255.255 192.168.10.1</code> atau hapus rute di profil Ubuntu. Pulihkan IPv4 laptop. Di server hentikan dan nonaktifkan factorylens-route serta factorylens-dhcp dengan systemctl disable --now. Jalankan <code>sudo sysctl -w net.ipv4.ip_forward=0</code> dan verifikasi sebelum mengembalikan nftables.conf serta berkas Netplan dari cadangan. Restart nftables, jalankan netplan try, lalu pulihkan AP secara terpisah.</p></details>
+<p>Acuan konfigurasi · <a href="https://www.tp-link.com/id/home-networking/wifi-router/tl-wr844n/v1/">TL-WR844N</a> · <a href="https://www.tp-link.com/us/support/faq/2680/">RTSP Tapo</a> · <a href="https://documentation.ubuntu.com/security/security-features/network/firewall/nftables/">Firewall Ubuntu</a> · <a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/route_ws2008/">Rute Windows</a>.</p>
+
 <div>
 <a name="rekam-laptop"></a><h2>Rekam satu sesi dan periksa hasilnya</h2><p><b>Tanpa perangkat</b> — gunakan Python 3.12 dan mode <code>--uji</code>. Ini hanya memeriksa alur penyimpanan.</p><p><b>Dengan perangkat</b> — nyalakan C110 memakai adaptor bawaannya. Pastikan gambar tampil di VLC, lalu tutup VLC. Uji T/X hanya berlaku pada sketch diagnosis. Cabut daya dan pasang <a href="wiring.md#ryg-38">LED RYG</a> dengan satu resistor 1 kΩ per warna. Biarkan motor dan pompa terlepas. Sambungkan kembali hanya USB data ESP32. Gunakan PanelUSB dan rekam.py dari ZIP PanelUSB 2.1.1 yang sama. Setelah latihan A–D lulus, unggah <code>PanelUSB.ino</code> untuk menggantikan sketch diagnosis. Tutup Serial Monitor agar <code>rekam.py</code> bisa memakai port USB.</p><p><a href="https://github.com/aaariel18/factorylens/raw/main/docs/cnc-v2/FactoryLens-PanelUSB-2.1.1.zip">Unduh FactoryLens-PanelUSB-2.1.1.zip</a></p><p><b>Sebelum ekstraksi</b> · Unduh ZIP versi yang tercantum di sini. Bandingkan SHA-256 dengan nilai berikut. Jika berbeda, jangan jalankan program. <a href="unduhan.md#cek-arsip">Cara cek</a></p><pre><code>4979cf180abe5a383c3f905d9629d1d03484ff5bd5bd6550c0c5200ac12bab75</code></pre>
 <a name="panelusb-2"></a><h3>PanelUSB 2.1.1 · satu kali upload untuk rekaman, wiper dan pompa</h3>
