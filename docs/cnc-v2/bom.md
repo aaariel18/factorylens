@@ -2,7 +2,7 @@
 
 [← Daftar dokumen](README.md) · [Sumber Edelweis](https://edelweis.my.id/2026/12/12/factorylens-pilot-cnc-panel-operator-rekaman-housing-c110/)
 
-> Revisi 28 Desember 2026 · [Panduan V.2](https://edelweis.my.id/2026/12/26/factorylens-cnc-v2-panduan-esp32-tapo-c110/). Prototipe belum lulus uji fisik. Gunakan PanelUSB 2.1 untuk operasi. Sketch diagnosis hanya untuk pelacakan masalah.
+> Revisi 28 Desember 2026 · [Panduan V.2](https://edelweis.my.id/2026/12/26/factorylens-cnc-v2-panduan-esp32-tapo-c110/). Prototipe belum lulus uji fisik. Gunakan PanelUSB 2.1.1 untuk operasi. Sketch diagnosis hanya untuk pelacakan masalah.
 
 <h3>Checklist kelengkapan satu unit · sebelum membeli</h3><p>Jumlah di bawah adalah kebutuhan total, termasuk barang yang sudah muncul di katalog. Jangan menjumlahkannya dua kali. Harga katalog merupakan subtotal pembanding, belum mencakup semua bahan. Tanda <strong>TAHAN</strong> berarti spesifikasi atau ukurannya perlu dikonfirmasi sebelum pembelian.</p><ul>
 <li><strong>Panel latihan</strong> — masing-masing satu ESP32 klasik 38 pin, X1 GVS, breakout MCP23017, OLED I²C 128 × 64, keypad 3 × 4, sakelar parkir SPDT, kabel USB data dan modul RYG common GND. Tambahkan satu Tapo C110 dengan adaptor asli untuk merekam. Konfirmasi chip SSD1306, fungsi RYG pada 3,3 V dan urutan pita keypad.</li>

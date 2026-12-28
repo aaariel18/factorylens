@@ -2,7 +2,7 @@
 
 [← Daftar dokumen](README.md) · [Sumber Edelweis](https://edelweis.my.id/2026/12/12/factorylens-pilot-cnc-panel-operator-rekaman-housing-c110/)
 
-> Arsip teknis 26 Desember 2026. Prototipe belum lulus uji fisik. Gunakan PanelUSB 2.1 untuk operasi. Sketch diagnosis hanya untuk pelacakan masalah.
+> Arsip teknis 26 Desember 2026. Prototipe belum lulus uji fisik. Gunakan PanelUSB 2.1.1 untuk operasi. Sketch diagnosis hanya untuk pelacakan masalah.
 
 <div>
 <a name="uji-r2"></a><h2>7. Sepuluh tahap perakitan dan pengujian</h2><div aria-label="Panduan langkah pemula"><table><thead><tr><th scope="col">Tahap</th><th scope="col">Petunjuk rinci</th><th scope="col">Bukti kelulusan</th></tr>

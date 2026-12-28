@@ -2,7 +2,7 @@
 
 [← Daftar dokumen](README.md) · [Sumber Edelweis](https://edelweis.my.id/2026/12/12/factorylens-pilot-cnc-panel-operator-rekaman-housing-c110/)
 
-> Arsip teknis 26 Desember 2026. Prototipe belum lulus uji fisik. Gunakan PanelUSB 2.1 untuk operasi. Sketch diagnosis hanya untuk pelacakan masalah.
+> Arsip teknis 26 Desember 2026. Prototipe belum lulus uji fisik. Gunakan PanelUSB 2.1.1 untuk operasi. Sketch diagnosis hanya untuk pelacakan masalah.
 
 <div>
 <a name="bagian-5"></a><h2>6. Housing, wiper dan sirkuit cairan</h2><p><b>Kecepatan wiper:</b> motor TT referensi dapat berputar jauh lebih cepat daripada kebutuhan sapuan. RPM aktual dan gaya karet belum terukur. Jika terlalu cepat, evaluasi rasio gearbox/geometri serta pengendalian yang tetap mempunyai torsi start; menurunkan PWM saja belum membuktikan motor bisa start atau tidak macet. Uji tanpa kaca/kamera sebelum memilih parameter.</p><figure><a href="https://edelweis.my.id/wp-content/uploads/2026/12/FactoryLens-R2-mekanisme-wiper.png"><img alt="Skema mekanisme kamera: motor TT, linkage, microswitch parkir, kaca luar, reservoir, filter, pompa dan nozzle" decoding="async" height="930" src="https://edelweis.my.id/wp-content/uploads/2026/12/FactoryLens-R2-mekanisme-wiper.png" width="1022"/></a><figcaption>Skema tata letak konseptual R2; ukuran, jalur mekanik dan fit modul harus diverifikasi pada unit fisik. <a href="https://edelweis.my.id/wp-content/uploads/2026/12/FactoryLens-R2-mekanisme-wiper.png">Perbesar gambar</a></figcaption></figure>

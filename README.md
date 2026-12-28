@@ -99,7 +99,7 @@ The software path and first camera installation are complete, but **real CNC fie
 
 ## CNC field prototype
 
-**[Panduan teknis FactoryLens CNC V.2 · Bahasa Indonesia](docs/cnc-v2/README.md)** — BOM, wiring, PanelUSB 2.1, camera enclosure, calibration and acceptance tests. The USB training kit uses its own Python environment, separate from the application quick start below.
+**[Panduan teknis FactoryLens CNC V.2 · Bahasa Indonesia](docs/cnc-v2/README.md)** — BOM, wiring, PanelUSB 2.1.1, camera enclosure, calibration and acceptance tests. The USB training kit uses its own Python environment, separate from the application quick start below.
 
 ![FactoryLens CNC field prototype](docs/assets/factorylens-field-prototype.jpg)
 

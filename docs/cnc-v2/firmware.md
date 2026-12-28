@@ -2,7 +2,7 @@
 
 [← Daftar dokumen](README.md) · [Sumber Edelweis](https://edelweis.my.id/2026/12/12/factorylens-pilot-cnc-panel-operator-rekaman-housing-c110/)
 
-> Arsip teknis 26 Desember 2026. Prototipe belum lulus uji fisik. Gunakan PanelUSB 2.1 untuk operasi. Sketch diagnosis hanya untuk pelacakan masalah.
+> Arsip teknis 26 Desember 2026. Prototipe belum lulus uji fisik. Gunakan PanelUSB 2.1.1 untuk operasi. Sketch diagnosis hanya untuk pelacakan masalah.
 
 <div>
 <a name="firmware-r2"></a><h2>8. Firmware, diagnosis dan integrasi rekaman</h2>
@@ -11,7 +11,7 @@
 <tr><td>IDLE / pilih profil</td><td>Angka keypad memilih profil valid dari server; OLED menampilkan mesin, profil dan jaringan. Tolak multi-key. * meminta START; # meminta FINISH.</td></tr>
 <tr><td>START_PENDING</td><td>Buat request dengan ID unik agar retry tidak membuat sesi ganda. Kuning sampai server memastikan sesi dan penulis video berjalan.</td></tr>
 <tr><td>RECORDING</td><td>Hijau hanya bila rekaman terkonfirmasi. Kehilangan stream/disk/server menjadi status error yang terlihat, bukan hijau semu.</td></tr>
-<tr><td>CLEANING</td><td>PanelUSB 2.1 · <a href="rekaman.md#panelusb-2">9 lalu 3</a> untuk semprot → satu siklus → parkir → OFF. Waktu semprot, batas gerak dan timeout ditetapkan hasil ukur. Lewati park awal sampai switch benar-benar lepas; kemudian cari tepi aktif berikutnya.</td></tr>
+<tr><td>CLEANING</td><td>PanelUSB 2.1.1 · <a href="rekaman.md#panelusb-2">9 lalu 3</a> untuk semprot → satu siklus → parkir → OFF. Waktu semprot, batas gerak dan timeout ditetapkan hasil ukur. Lewati park awal sampai switch benar-benar lepas; kemudian cari tepi aktif berikutnya.</td></tr>
 <tr><td>FINISH_PENDING</td><td>Kuning selama penutupan video; verifikasi file dapat diputar dan laporan mengarah file yang tepat. Setelah selesai kembali IDLE.</td></tr>
 <tr><td>S1 / restart</td><td>Putus daya aktuator secara hardware. Firmware butuh reset fault dan perintah baru untuk bergerak setelah daya kembali; switch bukan deteksi keselamatan yang tersertifikasi.</td></tr>
 </tbody></table></div><h3>API belum boleh ditebak</h3><p>Server rencana 192.168.2.40:8008 adalah alamat proyek dari kebutuhan pengguna, bukan endpoint terverifikasi. Tetapkan dahulu metode, path, autentikasi, JSON request/response, ID sesi, timeout, retry idempotent dan heartbeat. Jangan menyalin URL API rekaan ke firmware.</p><p>Uji RTSP kamera secara lokal di VLC; reservasi IP dan akun stream khusus. Untuk penerimaan rekaman: satu START → satu file → satu FINISH → satu baris laporan; putar file dari awal sampai akhir. Simulasikan stream putus, disk penuh dan server restart.</p>

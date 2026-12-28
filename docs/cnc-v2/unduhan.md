@@ -2,7 +2,7 @@
 
 [← Daftar dokumen](README.md) · [Sumber Edelweis](https://edelweis.my.id/2026/12/12/factorylens-pilot-cnc-panel-operator-rekaman-housing-c110/)
 
-> Arsip teknis 26 Desember 2026. Prototipe belum lulus uji fisik. Gunakan PanelUSB 2.1 untuk operasi. Sketch diagnosis hanya untuk pelacakan masalah.
+> Arsip teknis 26 Desember 2026. Prototipe belum lulus uji fisik. Gunakan PanelUSB 2.1.1 untuk operasi. Sketch diagnosis hanya untuk pelacakan masalah.
 
 <div>
 <a name="cetak-fl"></a><h2>10. STL, checksum dan video acuan</h2><p><b>Verifikasi digital P1.1 · 17 Desember 2026.</b> Checksum arsip, integritas ZIP dan 22 berkas STL cocok dengan manifest. Satu STL adalah acuan logam. Pilih tutup 09 atau 20, gunakan kupon 21 untuk opsi sadel. Jumlah berkas berbeda dari jumlah benda yang dicetak. Paket C110 ini tidak menetapkan ukuran dudukan rivet panel.</p><p>Ender 5 Plus · Periksa satuan dan skala 100% di slicer. Bandingkan panjang acuan dengan model, periksa kalibrasi probe dan batas gerak. Jika probe bermasalah atau kepala keluar batas, hentikan pencetakan. Uji kupon sebelum benda besar. Tinjau jembatan satu per satu. Gunakan tree support hanya bila dapat dilepas tanpa merusak alur kaca, lubang atau seal. Uji efek chamfer atau penyangga korban pada salinan desain yang diberi revisi baru. Jangan mengubah STL sumber tanpa memperbarui checksum.</p>
@@ -20,13 +20,13 @@
 <p><strong>SHA-256 ZIP:</strong><br><code>90021329db8ed46fc338d913c7f87de349937568b58cc5b47eac4950b258baeb</code></p>
 <p><strong>Batas verifikasi:</strong> isi arsip dan checksum telah diperiksa; kecocokan komponen fisik, kekuatan, kebocoran dan penggunaan pada CNC belum disahkan. Ikuti koreksi urutan perakitan pada artikel jika berbeda dari README atau animasi lama.</p>
 </div>
-<aside><b>Status verifikasi.</b> Paket housing C110 P1.1 telah diunduh, diperiksa isinya dan dihitung ulang SHA-256-nya pada 16 Desember 2026; hasilnya cocok dengan nilai di artikel. Arsip OP1 belum diverifikasi ulang. ZIP latihan PanelUSB 2.1 sudah diunduh kembali dan cocok dengan SHA-256 di halaman ini. Folder proyek dapat diedit oleh pemegang tautan: checksum hanya berguna bila nilai pembanding dipercaya dan tidak diganti bersama arsip. Perubahan model/board memerlukan kupon dan pemeriksaan ukuran ulang.</aside>
+<aside><b>Status verifikasi.</b> Paket housing C110 P1.1 telah diunduh, diperiksa isinya dan dihitung ulang SHA-256-nya pada 16 Desember 2026; hasilnya cocok dengan nilai di artikel. Arsip OP1 belum diverifikasi ulang. ZIP latihan PanelUSB 2.1.1 sudah diunduh kembali dan cocok dengan SHA-256 di halaman ini. Folder proyek dapat diedit oleh pemegang tautan: checksum hanya berguna bila nilai pembanding dipercaya dan tidak diganti bersama arsip. Perubahan model/board memerlukan kupon dan pemeriksaan ukuran ulang.</aside>
 <details><summary>Paket STL, program latihan, SHA-256 dan kupon cetak</summary>
 <p>Untuk belajar merekam dengan laptop, cukup unduh <a href="unduhan.md#fl-latihan">program latihan</a>. Jika ingin mencetak, mulai dari <a href="unduhan.md#ender-fl">kupon uji Ender-5 Plus</a>. Ketuk gambar untuk melihat detailnya.</p>
 <div><p><strong>Periksa setiap ZIP sebelum membukanya</strong></p><p>Folder Drive dapat diedit oleh siapa pun yang memiliki tautannya. <a href="unduhan.md#cek-arsip">Cocokkan 64 karakter SHA-256</a> sebelum mengekstrak ZIP. Jika satu karakter saja berbeda, hentikan dan jangan jalankan isinya.</p></div>
 <div id="fl-op1"><p><strong>01 · Box operator OP1</strong></p><p>6 benda terpasang dan 1 kupon. Termasuk model OpenSCAD untuk mengubah lubang layar, pita dan gland.</p><a href="https://drive.google.com/file/d/1VpxUBQ8ScNVbcF3XTkxzTrjvVb7LswOu/view?usp=drivesdk">Unduh STL panel OP1</a><p><strong>SHA-256</strong><br/>FactoryLens-OP1-STL.zip</p><code>aa0f9d611c6b9359c6d128f911b287b69ccabff230514bac78b1fb0ec2a2ad91</code></div>
 <div id="fl-c110"><p><strong>02 · Housing C110 P1.1</strong></p><p>23 benda terpasang. Pilih tutup 09 atau 20. Periksa <a href="housing.md#cek-kaca-02"><strong>lubang di bawah kaca</strong></a> sebelum mencetak seri lengkap. Uji ini mendahului langkah pemasangan kaca di ZIP dan video.</p><a href="unduhan.md#unduh-housing-wiper">Buka unduhan housing + wiper di atas</a><p><strong>SHA-256</strong><br/>FactoryLens-C110-P11-STL.zip</p><code>90021329db8ed46fc338d913c7f87de349937568b58cc5b47eac4950b258baeb</code></div>
-<div id="fl-latihan"><p><strong>03 · Program latihan PanelUSB 2.1</strong></p><p>Unggah PanelUSB saja untuk wiper, pompa, SW1, LED dan rekaman. ZIP mencakup ilustrasi panel terbuka, panduan kalibrasi, servis.py, rekam.py, requirements.txt, empat sketch tambahan, panduan dan log kompilasi. Cocokkan SHA-256 sebelum membuka berkas.</p><a href="https://drive.google.com/file/d/1mDn_cQwWZGyYiCw09kI8oqSOsml6pls7/view?usp=drivesdk">Unduh ZIP PanelUSB 2.1</a><p><strong>SHA-256</strong><br/>FactoryLens-PanelUSB-2.1.zip</p><code>38d9fd56eb52b37ad95a157670d0fcee68122a1d2ece231f7c9dda2b3effc29a</code></div>
+<div id="fl-latihan"><p><strong>03 · Program latihan PanelUSB 2.1.1</strong></p><p>Unggah PanelUSB saja untuk wiper, pompa, SW1, LED dan rekaman. ZIP mencakup ilustrasi panel terbuka, panduan kalibrasi, servis.py, rekam.py, requirements.txt, empat sketch tambahan, panduan dan log kompilasi. Cocokkan SHA-256 sebelum membuka berkas.</p><a href="https://github.com/aaariel18/factorylens/raw/main/docs/cnc-v2/FactoryLens-PanelUSB-2.1.1.zip">Unduh ZIP PanelUSB 2.1.1</a><p><strong>SHA-256</strong><br/>FactoryLens-PanelUSB-2.1.1.zip</p><code>4979cf180abe5a383c3f905d9629d1d03484ff5bd5bd6550c0c5200ac12bab75</code></div>
 <a name="cek-arsip"></a><h3>Cara membandingkan SHA-256</h3>
 <ol><li>Simpan ZIP di satu folder lokal sebelum mengekstraknya.</li>
 <li>Buka terminal di folder tersebut.</li>
@@ -36,13 +36,13 @@
 <li>Buka <code>MULAI-DI-SINI.txt</code> di dalam folder hasil ekstraksi.</li></ol><p>Pilih sistem operasi Anda. Tombol <strong>Salin kode</strong> menyalin seluruh blok. Baris panjang akan terlipat di layar ponsel. Jika hanya memerlukan satu berkas, salin perintahnya saja.</p>
 <details><summary><strong>Windows · PowerShell</strong></summary><pre><code>Get-FileHash -Algorithm SHA256 .\FactoryLens-OP1-STL.zip | Format-List
 Get-FileHash -Algorithm SHA256 .\FactoryLens-C110-P11-STL.zip | Format-List
-Get-FileHash -Algorithm SHA256 .\FactoryLens-PanelUSB-2.1.zip | Format-List</code></pre></details>
+Get-FileHash -Algorithm SHA256 .\FactoryLens-PanelUSB-2.1.1.zip | Format-List</code></pre></details>
 <details><summary><strong>Linux · Terminal</strong></summary><pre><code>sha256sum FactoryLens-OP1-STL.zip
 sha256sum FactoryLens-C110-P11-STL.zip
-sha256sum FactoryLens-PanelUSB-2.1.zip</code></pre></details>
+sha256sum FactoryLens-PanelUSB-2.1.1.zip</code></pre></details>
 <details><summary><strong>macOS · Terminal</strong></summary><pre><code>shasum -a 256 FactoryLens-OP1-STL.zip
 shasum -a 256 FactoryLens-C110-P11-STL.zip
-shasum -a 256 FactoryLens-PanelUSB-2.1.zip</code></pre></details>
+shasum -a 256 FactoryLens-PanelUSB-2.1.1.zip</code></pre></details>
 <div><p><strong>Jeda · Nama file dan sidik digital cocok?</strong></p><p>Gunakan arsip individual. Jika ingin melihat susunannya, buka <a href="https://drive.google.com/drive/folders/1N-Mvl0CHdlMZee36UP_HqrvhDmeQuo6i">folder proyek FactoryLens</a> tanpa mengubah isinya.</p><details><summary>Belum berhasil? Buka langkah perbaikan</summary><p>Pastikan browser tidak menambahkan “(1)” pada nama unduhan. Periksa file ZIP asli, bukan ZIP baru buatan Drive saat mengunduh seluruh folder. Jika hasil masih berbeda, hentikan proses dan laporkan nama arsip serta hash yang Anda dapatkan.</p></details></div>
 <a name="pra-cetak"></a><h3>Prasyarat sebelum merakit</h3>
 <ul><li><strong>Meja kerja.</strong> Sediakan area kering dengan pencahayaan baik dan baki cairan di meja terpisah. Biarkan CNC di luar rangkaian uji.</li>
