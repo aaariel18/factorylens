@@ -97,6 +97,17 @@ FactoryLens is **pre-alpha**. The v0.1 software path now includes:
 
 The software path and first camera installation are complete, but **real CNC field validation is still required** for RTSP stability, gesture accuracy, microphone quality, speech normalization, machine-run signal mapping, and a complete machining-cycle evidence bundle. FactoryLens is not a safety system or the sole source of machine-state truth.
 
+## FactoryLens Workshop · Indonesian tutorial
+
+[**Workshop 1.0 — download ZIP**](https://github.com/aaariel18/factorylens/raw/main/workshop/1.0/FactoryLens-Workshop-1.0.zip) · [Source and setup](workshop/1.0/README.md)
+
+Local Python and SQLite training app with five simulated roles, job revisions, keypad replay and CSV reports. Use fictional data only.
+
+- [FactoryLens CNC: Monitoring Visual, Panel Operator, dan Wiper Kamera Berbasis ESP32](https://edelweis.my.id/2026/12/12/factorylens-pilot-cnc-panel-operator-rekaman-housing-c110/?utm_source=github&utm_medium=referral&utm_campaign=factorylens)
+- [FactoryLens CNC V.2 — Panduan Pemula Merekam Proses CNC dengan ESP32 dan Tapo C110](https://edelweis.my.id/2026/12/26/factorylens-cnc-v2-panduan-esp32-tapo-c110/?utm_source=github&utm_medium=referral&utm_campaign=factorylens)
+- [FactoryLens CNC R3 untuk Pemula — Dari Uji Rekaman di Laptop ke Persiapan Ubuntu Server](https://edelweis.my.id/2026/12/28/factorylens-cnc-r3-server-rekaman-tanpa-laptop/?utm_source=github&utm_medium=referral&utm_campaign=factorylens)
+- [FactoryLens Workshop — Membuat Aplikasi Web Laporan CNC dari Panel ESP32 sampai Dashboard Manajemen](https://edelweis.my.id/2026/12/29/factorylens-workshop-aplikasi-web-laporan-cnc/?utm_source=github&utm_medium=referral&utm_campaign=factorylens)
+
 ## CNC field prototype
 
 **[Panduan teknis FactoryLens CNC V.2 · Bahasa Indonesia](docs/cnc-v2/README.md)** — BOM, wiring, [OP1 2.2 recorder](docs/cnc-v2/rekaman.md), PanelUSB 2.1.1, camera enclosure, calibration and acceptance tests. The USB training kit uses its own Python environment, separate from the application quick start below.
