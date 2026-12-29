@@ -99,9 +99,9 @@ The software path and first camera installation are complete, but **real CNC fie
 
 ## FactoryLens Workshop · Indonesian tutorial
 
-[**Workshop 1.0 — download ZIP**](https://github.com/aaariel18/factorylens/raw/main/workshop/1.0/FactoryLens-Workshop-1.0.zip) · [Source and setup](workshop/1.0/README.md)
+[**Workshop 1.1 — download ZIP**](https://github.com/aaariel18/factorylens/raw/main/workshop/1.1/FactoryLens-Workshop-1.1.zip) · [Source and setup](workshop/1.1/README.md)
 
-Local Python and SQLite training app with five simulated roles, job revisions, keypad replay and CSV reports. Use fictional data only.
+Local Python and SQLite training app with five simulated roles, job revisions, keypad replay, CSV reports and read-only AVI verification with FFprobe. Use fictional data only.
 
 - [FactoryLens CNC: Monitoring Visual, Panel Operator, dan Wiper Kamera Berbasis ESP32](https://edelweis.my.id/2026/12/12/factorylens-pilot-cnc-panel-operator-rekaman-housing-c110/?utm_source=github&utm_medium=referral&utm_campaign=factorylens)
 - [FactoryLens CNC V.2 — Panduan Pemula Merekam Proses CNC dengan ESP32 dan Tapo C110](https://edelweis.my.id/2026/12/26/factorylens-cnc-v2-panduan-esp32-tapo-c110/?utm_source=github&utm_medium=referral&utm_campaign=factorylens)
